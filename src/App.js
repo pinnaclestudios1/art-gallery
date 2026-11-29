@@ -319,6 +319,8 @@ export class App {
     f.group.visible = true;
     this.engine.setMood(f.mood);
     this.rig.bounds = f.bounds;
+    this.scroll.glide = f.glide ?? 1;
+    this.rig.follow = f.follow ?? 1;
     this.scroll.setStops(f.stops.map((s) => s.p));
     let p = 0;
     if (stopId) {

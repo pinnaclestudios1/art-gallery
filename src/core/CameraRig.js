@@ -22,6 +22,7 @@ export class CameraRig {
     this.push = 0; // dolly offset used by elevator transitions
     this.lift = 0; // vertical settle offset when the cab arrives
     this.bounds = null;
+    this.follow = 1; // <1 = lazier camera (set per floor)
     this._v = new THREE.Vector3();
     this._dir = new THREE.Vector3();
     this._right = new THREE.Vector3();
@@ -87,7 +88,7 @@ export class CameraRig {
 
   _apply(dt) {
     this._compose(this._p, this._l);
-    const k = 5.5;
+    const k = 5.5 * this.follow;
     this.curPos.set(damp(this.curPos.x, this._p.x, k, dt), damp(this.curPos.y, this._p.y, k, dt), damp(this.curPos.z, this._p.z, k, dt));
     this.curLook.set(damp(this.curLook.x, this._l.x, k, dt), damp(this.curLook.y, this._l.y, k, dt), damp(this.curLook.z, this._l.z, k, dt));
 

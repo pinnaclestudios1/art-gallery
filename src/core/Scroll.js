@@ -17,6 +17,7 @@ export class Scroll {
     this.onInput = null;
     this._touch = null;
     this._snapTimer = 0;
+    this.glide = 1; // <1 = slower, more cinematic moves between stops (set per floor)
     this._bind();
   }
 
@@ -186,10 +187,10 @@ export class Scroll {
     // Magnetic stops: once input settles, glide to the nearest exhibit.
     if (this.enabled && now - this.lastInput > 420) {
       const near = this.stops[this._nearestTo(this.target)];
-      this.target += (near - this.target) * (1 - Math.exp(-6 * dt));
+      this.target += (near - this.target) * (1 - Math.exp(-6 * this.glide * dt));
     }
     if (now - this.lastInput > 450) this.over *= Math.exp(-3 * dt);
-    this.current += (this.target - this.current) * (1 - Math.exp(-3.6 * dt));
+    this.current += (this.target - this.current) * (1 - Math.exp(-3.6 * this.glide * dt));
     if (Math.abs(this.target - this.current) < 1e-5) this.current = this.target;
   }
 }

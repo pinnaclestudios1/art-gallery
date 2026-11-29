@@ -33,6 +33,27 @@ const FinishShader = {
     }`,
 };
 
+/**
+ * Low tier: FXAA, vignette and grain in ONE full-screen pass (three separate
+ * passes cost an extra full-resolution read + write each on integrated GPUs).
+ */
+const FinishFxaaShader = {
+  name: 'FinishFxaaShader',
+  uniforms: { ...THREE.UniformsUtils.clone(FXAAShader.uniforms), uTime: { value: 0 }, uGrain: { value: 0.022 }, uVignette: { value: 0.55 } },
+  vertexShader: FXAAShader.vertexShader,
+  fragmentShader: FXAAShader.fragmentShader
+    .replace('void main()', 'uniform float uTime; uniform float uGrain; uniform float uVignette;\n' + FinishShader.fragmentShader.match(/float hash[^\n]*\n/)[0] + 'void main()')
+    .replace(
+      'gl_FragColor = ApplyFXAA( tDiffuse, resolution.xy, vUv );',
+      `vec4 c = ApplyFXAA( tDiffuse, resolution.xy, vUv );
+      vec2 d = vUv - 0.5;
+      float v = smoothstep(0.95, 0.25, length(d * vec2(1.0, 0.85)) * 1.25);
+      c.rgb *= mix(1.0, v, uVignette);
+      c.rgb += (hash(gl_FragCoord.xy + fract(uTime * 7.13) * 100.0) - 0.5) * uGrain;
+      gl_FragColor = c;`,
+    ),
+};
+
 /** Integrated / mobile GPUs get the lighter quality tier. `?quality=low|high` forces one. */
 function detectTier(renderer, isTouch) {
   let gpu = '';
@@ -73,7 +94,7 @@ export class Engine {
     // Render-resolution budget (pixels). Large or high-DPI screens render
     // slightly below native instead of overwhelming the GPU. On CPU rendering
     // pixel count is everything, so that tier renders small and upscales.
-    this.pixelBudget = this.software ? 0.32e6 : this.low ? 2.1e6 : 3.2e6;
+    this.pixelBudget = this.software ? 0.32e6 : this.low ? 1.8e6 : 2.8e6;
     this.scale = 1; // dynamic-resolution multiplier
     this.minScale = this.software ? 0.6 : 0.72; // never softer than this
     this.ceiling = 1;
@@ -107,11 +128,9 @@ export class Engine {
     this.composer.addPass(this.bloom);
     if (this.software) this.bloom.enabled = false;
     this.composer.addPass(new OutputPass());
-    if (this.low) {
-      this.fxaa = new ShaderPass(FXAAShader);
-      this.composer.addPass(this.fxaa);
-    }
-    this.finish = new ShaderPass(FinishShader);
+    // Low tier has no MSAA, so its final pass also does FXAA (one pass, not two).
+    this.finish = new ShaderPass(this.low ? FinishFxaaShader : FinishShader);
+    this.fxaa = this.low ? this.finish : null;
     if (this.reducedMotion) this.finish.uniforms.uGrain.value = 0;
     this.composer.addPass(this.finish);
 

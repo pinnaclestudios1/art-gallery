@@ -6,6 +6,10 @@ import { tplCollectionIntro, tplPainting, tplCollectionEnd } from '../../ui/temp
 
 /** Floor 2: a salon-style hall of gilded frames, one per painting. */
 export class PaintingHall extends Floor {
+  // Long walks and 90° turns between frames: glide slowly so each one has time to land.
+  glide = 0.5;
+  follow = 0.55;
+
   async build() {
     const g = this.group;
     const c = this.app.content;
