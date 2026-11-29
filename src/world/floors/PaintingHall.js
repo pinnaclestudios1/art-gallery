@@ -110,6 +110,11 @@ export class PaintingHall extends Floor {
       g.add(bench, cushion, sh);
 
       this.interactive(f, { label: `${p.title}: read more`, onClick: () => this.app.openDetail('painting', p.slug) });
+      // Between two frames, walk down the middle of the hall looking straight ahead.
+      // Without this the gaze point slides across the camera's own position, and the
+      // view swings up and down as the horizontal distance to it collapses to nothing.
+      // (Added before every frame, so stops stay evenly spaced along the path.)
+      keys.push({ pos: [0, 3.3, z + gap / 2], look: [0, 3.4, z + gap / 2 - 14], shift: 0 });
       keys.push({
         pos: [-side * 1.2, 3.35, z],
         look: [side * (W / 2), 3.6, z],
@@ -134,6 +139,7 @@ export class PaintingHall extends Floor {
     g.add(lift);
     this.lift = lift;
     this.interactive(lift, { label: 'Ride to the Learning Rotunda', onClick: () => this.app.goToFloor(3) });
+    keys.push({ pos: [0, 3.3, this.zEnd + 12.5], look: [0, 3.45, this.zEnd + 0.5], shift: 0 });
     keys.push({ pos: [0, 3.3, this.zEnd + 11], look: [0, 3.6, this.zEnd], shift: 0, stop: { id: 'next', label: 'Next floor', html: tplCollectionEnd(c), align: 'left', docent: 'Ready to see more deeply? Ride up to Learn.' } });
     this.setPath(keys);
 
