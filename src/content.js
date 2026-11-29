@@ -16,7 +16,7 @@
 export const site = {
   name: 'Galerie Solenne',
   shortName: 'Solenne',
-  url: 'https://www.example.com', // TODO: the gallery's domain
+  url: 'https://art-gallery-omega-indol.vercel.app', // TODO: swap for the gallery's own domain
   email: 'hello@example.com', // TODO
   phone: '+00 000 000 0000', // TODO
   address: '12 Rue des Arts, Old Town', // TODO
